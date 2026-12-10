@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => {
       commonjsOptions: {
         transformMixedEsModules: true,
       },
-      sourcemap: true, // For Sentry
+      sourcemap: "hidden",
       rollupOptions: {
         output: {
           manualChunks: {

@@ -31,10 +31,11 @@ COPY ./ui ${WORKING_DIR}/ui
 RUN yarn install
 RUN yarn workspace cap-react build
 WORKDIR ${WORKING_DIR}/ui/cap-react
-# RUN npm install -g @sentry/cli
-# RUN yarn sentry:create-release
-# RUN yarn sentry:sourcemaps
-# RUN yarn sentry:finalize-release
+RUN if [ -n "$SENTRY_AUTH_TOKEN" ]; then \
+      (yarn sentry:create-release && yarn sentry:sourcemaps && yarn sentry:finalize-release) \
+      || echo "WARNING: Sentry source map upload failed"; \
+    fi && \
+    find dist -name '*.map' -delete
 
 # build general docs
 COPY ./docs ${WORKING_DIR}/docs
@@ -61,8 +62,6 @@ ENV WORKING_DIR=/tmp/cap
 ENV NGINX_HTML_DIR=/usr/share/nginx/html/
 RUN mkdir -p $NGINX_HTML_DIR
 
-# Exclude source maps from the final image
-RUN echo *.map >> .dockerignore
 COPY ./docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY --from=build ${WORKING_DIR}/ui/cap-react/dist/ $NGINX_HTML_DIR
 COPY --from=build ${WORKING_DIR}/docs/_book/ $NGINX_HTML_DIR/docs/general
