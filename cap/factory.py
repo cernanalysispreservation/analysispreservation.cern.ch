@@ -19,6 +19,7 @@ from invenio_cache import BytecodeCache
 from jinja2 import ChoiceLoader, FileSystemLoader
 
 from .converter import SchemaVersionConverter
+from .sentry import init_sentry
 
 CAP_URL_MAP_CONVERTER = {
     # Key should match the variable name in URL
@@ -54,6 +55,9 @@ def config_loader(app, **kwargs_config):
 
     app.url_map.strict_slashes = False
     invenio_config_loader(app, **kwargs_config)
+
+    app.config['SENTRY_DSN'] = None
+    init_sentry()
 
 
 create_api = create_app_factory(
