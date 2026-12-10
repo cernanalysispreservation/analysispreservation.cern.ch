@@ -43,3 +43,4 @@ bundle-stats.html
 cypress/screenshots
 
 .env
+.env.local
