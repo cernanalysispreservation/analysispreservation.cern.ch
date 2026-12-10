@@ -1867,8 +1867,12 @@ def test_patch_notifications_config(
         headers=json_headers + auth_headers_for_user(owner),
     )
     assert resp.status_code == 400
-    assert resp.json['message'] == ('Could not apply json-patch to object: '
-        'Document is expected to be sequence of operations, got a sequence of strings.')
+    # jsonpatch's own wording changed across versions (1.33 adds
+    # ", got a sequence of strings."), so only match the stable prefix
+    assert resp.json['message'].startswith(
+        'Could not apply json-patch to object: '
+        'Document is expected to be sequence of operations'
+    )
 
 
 def test_post_notifications_config(
